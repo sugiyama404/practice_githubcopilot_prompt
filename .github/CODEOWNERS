@@ -1,0 +1,12 @@
+# デフォルトオーナー（全ファイル）
+*                           @your-org/backend-team
+
+# ML モデル・ノートブック関連
+src/models/**               @your-org/ml-team
+notebooks/**                @your-org/ml-team
+
+# インフラ・Terraform 関連
+terraform/**                @your-org/infra-team
+
+# GitHub 設定・ワークフロー関連
+.github/**                  @your-org/platform-team
