@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  pull_request:
+    branches:
+      - main
+      - develop
+
+permissions:
+  contents: read
+
+jobs:
+  lint-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: リポジトリのチェックアウト
+        uses: actions/checkout@v4
+
+      - name: Python 3.12 のセットアップ
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: uv キャッシュの設定
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/uv
+          key: ${{ runner.os }}-uv-${{ hashFiles('**/uv.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-uv-
+
+      - name: uv のインストール
+        run: curl -LsSf https://astral.sh/uv/install.sh | sh
+
+      - name: 依存関係のインストール
+        run: uv sync --frozen
+
+      - name: リントチェック（ruff check）
+        run: uv run ruff check .
+
+      - name: フォーマットチェック（ruff format）
+        run: uv run ruff format --check .
+
+      - name: テスト実行（pytest + カバレッジ）
+        run: uv run pytest --cov=src --cov-report=xml
+
+      - name: Codecov へカバレッジをアップロード
+        uses: codecov/codecov-action@v4
+        with:
+          files: ./coverage.xml
+          fail_ci_if_error: false

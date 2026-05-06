@@ -1,0 +1,27 @@
+name: Copilot Setup Steps
+
+# Copilot cloud agent の実行環境セットアップワークフロー
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  setup:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: リポジトリのチェックアウト
+        uses: actions/checkout@v4
+
+      - name: Python 3.12 のセットアップ
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: uv のインストール
+        run: curl -LsSf https://astral.sh/uv/install.sh | sh
+
+      - name: 依存関係のインストール
+        run: uv sync --frozen
