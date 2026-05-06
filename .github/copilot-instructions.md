@@ -1,30 +1,22 @@
 # GitHub Copilot 共通指示
 
-## プロジェクト概要
+## プロジェクト: REST API ベストプラクティス (Python 3.12 + Flask)
 
-本リポジトリは GitHub Copilot のプロンプト設計ベストプラクティスを示すサンプルリポジトリです。Python 3.12 / Flask を用いた REST API の実装を通じて、Copilot の効果的な活用方法（セッション分割・コスト最適化・カスタム指示）を実践します。
+**技術スタック**: Python 3.12 | Flask 3.x | pytest 8.x | uv | ruff | Makefile
 
-## 技術スタック
+## 型ヒント & ドキュメンテーション
+- すべての関数・メソッドの引数と戻り値に型ヒントが必須
+- `Optional[X]` ではなく `X | None` を使用 (Python 3.10+)
+- コレクション型は小文字: `list[str]`, `dict[str, int]`
+- Googleスタイルのdocstring: Args / Returns / Raises
 
-- **言語**: Python 3.12
-- **Web フレームワーク**: Flask 3.x（REST API）
-- **テスト**: pytest 8.x、pytest-cov、pytest-mock
-- **パッケージ管理**: uv
-- **リント・フォーマット**: ruff
-- **タスクランナー**: Makefile
-
-## コーディング規約
-
-- **型ヒント必須**: すべての関数・メソッドの引数と戻り値に型ヒントを付ける
-- **docstring**: Google スタイルを使用する（Args / Returns / Raises セクション）
-- **フォーマット**: ruff に準拠する（line-length: 100、target: py312）
-- **インポート**: isort 互換の順序を ruff で自動整理する
-- **型表記**: `Optional[X]` ではなく `X | None` を使用する（Python 3.10+）
+## フォーマット
+- ruff: line-length=100, target=py312
+- isort互換のインポート順序 (ruffが自動整理)
 
 ## 回答スタイル
-
-- 変更箇所のみを示すこと（ファイル全体の再出力は禁止）
-- 説明より実装コードを優先すること
-- 前置きの冗長な挨拶文は不要
-- 確認が必要な場合は実装前に質問すること
-- コードブロックにはファイルパスをコメントで明示すること
+- 変更箇所のみ（ファイル全体の書き直しは禁止）
+- 説明よりコードを優先
+- 冗長な前置きなし
+- 不明確な場合は実装前に質問
+- コードブロックにはファイルパスを明記

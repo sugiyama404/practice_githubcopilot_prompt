@@ -1,26 +1,30 @@
-.PHONY: install lint format test test-cov clean
+.PHONY: install lint lint-fix format-check format test test-cov clean
 
-# 依存関係をインストールする
 install:
 	uv sync --frozen
 
-# リント・フォーマットチェックを実行する
 lint:
-	uv run ruff check . && uv run ruff format --check .
+	uv run ruff check .
 
-# コードを自動フォーマットする
+format-check:
+	uv run ruff format --check .
+
+ci-check: lint format-check
+
+lint-fix:
+	uv run ruff check --fix .
+
 format:
-	uv run ruff format . && uv run ruff check --fix .
+	uv run ruff format .
 
-# テストを実行する
+fix: format lint-fix
+
 test:
 	uv run pytest
 
-# カバレッジレポート付きでテストを実行する
 test-cov:
 	uv run pytest --cov-report=html
 
-# 一時ファイルを削除する
 clean:
 	find . -type d -name __pycache__ -exec rm -rf {} + 2>/dev/null; \
 	rm -rf .pytest_cache htmlcov
