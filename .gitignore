@@ -195,6 +195,9 @@ venv.bak/
 .dmypy.json
 dmypy.json
 
+# Local VS Code settings
+.vscode/settings.json
+
 # Pyre type checker
 .pyre/
 
@@ -222,3 +225,4 @@ poetry.toml
 pyrightconfig.json
 
 # End of https://www.toptal.com/developers/gitignore/api/macos,python,git
+docs/memo.txt
