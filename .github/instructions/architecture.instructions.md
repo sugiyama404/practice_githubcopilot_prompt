@@ -1,10 +1,17 @@
 ---
-applyTo: src/**/*.py,*.md
+description: "Use when: 層分離、責務移譲、Blueprint 配置、routes.py 登録、依存性注入、モジュール分割を判断するとき。キーワード: architecture, layer, service, repository, blueprint, route, dependency injection."
 ---
 
 # アーキテクチャ規約
 
+## 呼ばれる条件
+
+- `src/**/*.py` の責務や配置を変えるとき
+- `routes → service → repository` のどこに実装を置くか判断するとき
+- Blueprint 追加、`routes.py` 登録、依存性注入、機能分割を扱うとき
+
 ## 3 層パターン
+
 ```
 routes (HTTP) → service (ビジネスロジック) → repository (データアクセス)
 ```
@@ -14,6 +21,7 @@ routes (HTTP) → service (ビジネスロジック) → repository (データ�
 - **repository**: データソース抽象化（DB、API）
 
 ## 依存性注入
+
 コンストラクタ経由で注入：
 
 ```python
@@ -28,6 +36,7 @@ class UserService:
 ```
 
 ## Blueprint 命名
+
 - 変数: `<機能>_bp` (例: `user_bp`)
 - name: snake_case (例: `"user"`)
 - url_prefix: `"/<機能>"` (例: `"/users"`)

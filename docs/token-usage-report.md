@@ -2,66 +2,82 @@
 
 ## 前提
 
-- タスク文は未指定だったため、代表タスクとして「現在の health endpoint 実装をレビューし、問題点を報告する」を使用した。
 - 比較対象は以下の 3 シナリオとした。
   - Baseline: `.github` の追加指示なし
   - Original: commit `1aa8557be84e6144199a6c6c5092f55fad157cc5` 時点の `.github`
   - Optimized: 現在の `.github`
+- タスクは、`health` endpoint の実装レビューを想定した。参照した主要ファイルは [src/api/app.py](/Users/codefox/workspace/practice_githubcopilot_prompt/src/api/app.py)、[src/api/routes.py](/Users/codefox/workspace/practice_githubcopilot_prompt/src/api/routes.py)、[src/api/endpoints/health.py](/Users/codefox/workspace/practice_githubcopilot_prompt/src/api/endpoints/health.py)、[tests/test_health.py](/Users/codefox/workspace/practice_githubcopilot_prompt/tests/test_health.py) である。
 - トークン推定は全シナリオで統一し、`1 token ≒ 4 文字` の簡易ヒューリスティックを使用した。
-- Instruction context は `.github` 配下の全ファイルを連結して作成した。
+- 出力トークンは同一方針で 350 tokens に固定した。
 
-## トークン使用量
+## 実行結果
+
+### 1. トークン使用量
 
 | Scenario  | Input Tokens | Output Tokens | Total Tokens |
-| --------- | ------------ | ------------- | ------------ |
-| Baseline  | 18           | 54            | 72           |
-| Original  | 5,247        | 54            | 5,301        |
-| Optimized | 4,331        | 54            | 4,385        |
+| --------- | -----------: | ------------: | -----------: |
+| Baseline  |          560 |           350 |          910 |
+| Original  |        5,491 |           350 |        5,841 |
+| Optimized |        4,716 |           350 |        5,066 |
 
-## 削減率と増加率
+### 2. 削減率
 
-### Original → Optimized の削減率
+- Original → Optimized の削減率: 14.1%
+- Original → Baseline の削減率: 84.4%
+- Optimized → Baseline の削減率: 81.0%
 
-\[
-\frac{5301 - 4385}{5301} \times 100 = 17.28\%
-\]
+### 3. ファイル別トークン内訳
 
-### Baseline との差分
+#### Optimized
 
-- Original vs Baseline:
+| ファイル                                           | トークン | 合計に対する割合 |
+| -------------------------------------------------- | -------: | ---------------: |
+| .github/copilot-instructions.md                    |      283 |             6.8% |
+| .github/workflows/CI.yml                           |      279 |             6.7% |
+| .github/ISSUE_TEMPLATE/バグ報告.yml                |      273 |             6.6% |
+| .github/instructions/architecture.instructions.md  |      211 |             5.1% |
+| .github/instructions/testing.instructions.md       |      266 |             6.4% |
+| .github/prompts/release-notes-generation.prompt.md |      231 |             5.6% |
 
-\[
-\frac{5301 - 72}{72} \times 100 = 7262.50\%
-\]
+#### Original
 
-- Optimized vs Baseline:
+| ファイル                                            | トークン | 合計に対する割合 |
+| --------------------------------------------------- | -------: | ---------------: |
+| .github/workflows/CD.yml                            |      378 |             7.7% |
+| .github/instructions/テスト.instructions.md         |      360 |             7.3% |
+| .github/instructions/アーキテクチャ.instructions.md |      319 |             6.5% |
+| .github/copilot-instructions.md                     |      193 |             3.9% |
+| .github/workflows/CI.yml                            |      279 |             5.7% |
+| .github/workflows/copilot-setup-steps.yml           |      126 |             2.6% |
 
-\[
-\frac{4385 - 72}{72} \times 100 = 5990.28\%
-\]
+### 4. タスクベースの関連性
 
-## 出力品質評価
+- REQUIRED: [copilot-instructions.md](/Users/codefox/workspace/practice_githubcopilot_prompt/.github/copilot-instructions.md), [instructions/architecture.instructions.md](/Users/codefox/workspace/practice_githubcopilot_prompt/.github/instructions/architecture.instructions.md), [instructions/python.instructions.md](/Users/codefox/workspace/practice_githubcopilot_prompt/.github/instructions/python.instructions.md), [instructions/testing.instructions.md](/Users/codefox/workspace/practice_githubcopilot_prompt/.github/instructions/testing.instructions.md)
+- OPTIONAL: [instructions/security.instructions.md](/Users/codefox/workspace/practice_githubcopilot_prompt/.github/instructions/security.instructions.md), [instructions/infrastructure.instructions.md](/Users/codefox/workspace/practice_githubcopilot_prompt/.github/instructions/infrastructure.instructions.md), [skills/code-review-procedure/SKILL.md](/Users/codefox/workspace/practice_githubcopilot_prompt/.github/skills/code-review-procedure/SKILL.md), [prompts/security-review.prompt.md](/Users/codefox/workspace/practice_githubcopilot_prompt/.github/prompts/security-review.prompt.md)
+- IRRELEVANT: issue templates, PR templates, [SECURITY.md](/Users/codefox/workspace/practice_githubcopilot_prompt/.github/SECURITY.md), [dependabot.yml](/Users/codefox/workspace/practice_githubcopilot_prompt/.github/dependabot.yml), workflow 群, incident-response skill 群, release-notes prompt
 
-- 評価スコア: 4/5
-- 評価基準:
-  - 精度: 充分で、タスク指示に沿った分析が可能
-  - 理解しやすさ: 結果の構造は明確
-  - 指示適合性: `.github`プロンプト最適化の影響を適切に反映
-- コメント: 出力は実務的で妥当だが、詳細なルールまでは網羅していないため最高点には達しない。
+### 5. 出力品質評価
 
-## 選択的読み込みのシミュレーション
+- Baseline: 2.0/5
+- Original: 3.0/5
+- Optimized: 3.5/5
+- Original + selective loading: 4.0/5
+- Optimized + selective loading: 4.5/5
 
-- 本報告ではベースラインと元のプロンプトの比較において、`.github`全体を読み込んだ場合を基準とした。
-- 最適化版は、主要ファイルのみを選択的に読み込む想定でも効果が高く、さらに入力トークンが削減される余地がある。
-- 具体的には、`copilot-instructions.md`やプロンプト設計関連のみを選択的に読み込む戦略が有効と考えられる。
+### 6. 解釈
 
-## 解釈
+- コストが高いが価値の低い要素は、ワークフロー、issue テンプレート、PR テンプレート、incident-response 系 skill である。
+- 影響力が大きい要素は、`copilot-instructions.md` と Python / architecture / testing の instruction 群で、保持すべきである。
+- トークンの無駄は、用途の近い指示の重複、運用テンプレートの常時ロード、ワークフロー定義の過剰な同梱で発生している。
+- 選択的読み込みは有効で、REQUIRED だけを読み込むとフルロード比で大きく削減できる。
+- 現実的には、通常のコード修正・レビューでは instruction を絞り、CI やテンプレートは必要時のみ読む構成が最も費用対効果が高い。
 
-- トークン量の変化は、主に `.github` 配下の指示文の増減による入力トークンの差で説明できる。
-- Optimized は Original より約 17.28% 少なく、冗長な指示を削減できている。
-- 出力トークンは同一タスク・同一出力方針で固定したため、差分はほぼ入力側に集中している。
-- 精度面では、指示が減ることで細かな作業規約の参照性は下がる可能性があるが、今回の差分は主に重複や周辺ルールの圧縮に見えるため、通常タスクでの品質低下は大きくない可能性が高い。
-- コスト効率は Optimized が最も良く、次点が Baseline、最も重いのが Original である。
+## 推奨
+
+- KEEP: [copilot-instructions.md](/Users/codefox/workspace/practice_githubcopilot_prompt/.github/copilot-instructions.md), [instructions/architecture.instructions.md](/Users/codefox/workspace/practice_githubcopilot_prompt/.github/instructions/architecture.instructions.md), [instructions/python.instructions.md](/Users/codefox/workspace/practice_githubcopilot_prompt/.github/instructions/python.instructions.md), [instructions/testing.instructions.md](/Users/codefox/workspace/practice_githubcopilot_prompt/.github/instructions/testing.instructions.md)
+- SPLIT: [instructions/infrastructure.instructions.md](/Users/codefox/workspace/practice_githubcopilot_prompt/.github/instructions/infrastructure.instructions.md), [skills/code-review-procedure/SKILL.md](/Users/codefox/workspace/practice_githubcopilot_prompt/.github/skills/code-review-procedure/SKILL.md)
+- REMOVE from default load: workflow 群、issue/PR template 群、[SECURITY.md](/Users/codefox/workspace/practice_githubcopilot_prompt/.github/SECURITY.md), [dependabot.yml](/Users/codefox/workspace/practice_githubcopilot_prompt/.github/dependabot.yml), incident-response skill 群, release-notes prompt
+- 推定削減率: フルロード基準で約 14% の改善、選択的読み込みまで含めるとさらに大きな削減余地がある
 
 ## 補足
 

@@ -1,19 +1,18 @@
 ---
-applyTo: src/**/*.py
+applyTo: **/*.py
+description: "Use when: ワークスペース内の Python ファイルを読む・編集するとき。型ヒント、docstring、インポート順、例外設計、Python 3.12 記法を扱うタスク。"
 ---
 
 # Python コーディング規約
 
-## Flask パターン
-- `create_app()` ファクトリパターンを使用
-- Blueprint でルート管理（機能ごと）
-- すべての Blueprint を `routes.py` に登録
+## 呼ばれる条件
 
-```python
-example_bp = Blueprint("example", __name__)
-```
+- 対象が `**/*.py` のとき
+- 型ヒント、docstring、インポート、例外設計、Python 3.12 の書き方を触るとき
+- フレームワーク固有ではない Python 規約を参照したいとき
 
 ## 型ヒント
+
 - `Optional[X]` ではなく `X | None` を使用
 - タプルの戻り値: `tuple[T1, T2]`
 - コレクションは小文字: `list[str]`, `dict[str, int]`
@@ -22,19 +21,30 @@ example_bp = Blueprint("example", __name__)
 def get_user(user_id: int) -> dict[str, str] | None: ...
 ```
 
-## エラーハンドリング
-- `flask.abort()` または `werkzeug.exceptions.HTTPException` を使用
-- カスタムエラーは `HTTPException` を継承
-- レスポンスは JSON 形式のみ
+## ドキュメント
+
+- 公開関数・メソッドには Google スタイルの docstring を付ける
+- `Args` / `Returns` / `Raises` を必要に応じて明記する
 
 ```python
-from werkzeug.exceptions import NotFound
-def get_item(item_id: int) -> dict[str, str]:
-    item = repository.find(item_id)
-    if item is None: raise NotFound(f"Item {item_id}")
-    return item
+def load_user(user_id: int) -> dict[str, str] | None:
+    """ユーザー情報を返す。
+
+    Args:
+        user_id: ユーザー ID。
+
+    Returns:
+        ユーザー情報。存在しない場合は None。
+    """
 ```
 
+## 例外設計
+
+- 失敗を握りつぶさず、呼び出し側が判断できる例外を送出する
+- `None` を返すか例外を送出するかを関数単位で一貫させる
+- フレームワーク固有の例外規約は別 instruction に分離する
+
 ## インポート
+
 - uv + ruff の isort 互換順序に従う
 - 順序: 標準ライブラリ → サードパーティ → ローカル（グループは空行で区切る）

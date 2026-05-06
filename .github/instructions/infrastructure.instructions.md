@@ -1,10 +1,17 @@
 ---
 applyTo: .github/workflows/**,terraform/**,Makefile
+description: "Use when: GitHub Actions、Terraform、Makefile を読む・編集するとき。CI、キャッシュ、ジョブ設計、infra 命名、ターゲット設計を扱うタスク。"
 ---
 
 # インフラ・CI 規約
 
+## 呼ばれる条件
+
+- 対象が `.github/workflows/**`、`terraform/**`、`Makefile` のとき
+- CI、キャッシュ、ジョブ依存、Terraform 命名、Makefile ターゲットを変えるとき
+
 ## GitHub Actions: uv キャッシュ
+
 全 uv ベースのワークフローで使用：
 
 ```yaml
@@ -24,6 +31,7 @@ applyTo: .github/workflows/**,terraform/**,Makefile
 ```
 
 ## Terraform 命名
+
 - リソース: `<project>_<env>_<type>` (例: `copilot_prod_ec2`)
 - 変数: snake_case (例: `vpc_cidr_block`)
 - 出力: `output_<resource>_<attr>` (例: `output_rds_endpoint`)
@@ -41,6 +49,7 @@ resource "aws_s3_bucket" "copilot_prod_artifacts" {
 ```
 
 ## Makefile ターゲット
+
 - 命名: ケバブケース (例: `test-cov`, `build-image`)
 - すべてのターゲットを `.PHONY` にリスト
 - 各ターゲットにコメントで説明
